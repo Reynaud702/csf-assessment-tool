@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NIST CSF 2.0 Self-Assessment</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>NIST CSF 2.0 Self-Assessment</h1>
+            <p class="subtitle">Evaluate your organization's cybersecurity posture across the six CSF 2.0 Functions and get prioritized recommendations.</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <section id="intro" class="card">
+            <h2>How it works</h2>
+            <ol>
+                <li>Enter your organization name (used in the exported report).</li>
+                <li>Answer {{ total }} questions across the six CSF 2.0 Functions.</li>
+                <li>Get a scored maturity report and a prioritized remediation list.</li>
+                <li>Export the full assessment as JSON for tracking over time.</li>
+            </ol>
+
+            <label for="org-name">Organization name</label>
+            <input type="text" id="org-name" placeholder="Acme Corp" value="">
+        </section>
+
+        <form id="assessment-form">
+            {% for fn_code, fn_name in functions.items() %}
+            <section class="function-section" id="fn-{{ fn_code }}">
+                <h2><span class="fn-badge fn-{{ fn_code|lower }}">{{ fn_code }}</span> {{ fn_name }}</h2>
+                {% for q in questions_by_function[fn_code] %}
+                <div class="question-card" data-qid="{{ q.id }}">
+                    <p class="question-text">
+                        <span class="qid">{{ q.category }}</span>
+                        {{ q.text }}
+                    </p>
+                    <p class="question-help">{{ q.help }}</p>
+                    <div class="answer-options">
+                        <label><input type="radio" name="{{ q.id }}" value="0"> Not implemented</label>
+                        <label><input type="radio" name="{{ q.id }}" value="1"> Risk informed</label>
+                        <label><input type="radio" name="{{ q.id }}" value="2"> Repeatable</label>
+                        <label><input type="radio" name="{{ q.id }}" value="3"> Adaptive</label>
+                    </div>
+                </div>
+                {% endfor %}
+            </section>
+            {% endfor %}
+
+            <div class="actions">
+                <button type="button" id="score-btn" class="btn-primary">Score Assessment</button>
+                <button type="button" id="export-btn" class="btn-secondary" disabled>Export JSON</button>
+                <span id="progress" class="progress">0 / {{ total }} answered</span>
+            </div>
+        </form>
+
+        <section id="results" class="card hidden">
+            <h2>Results</h2>
+            <div class="overall-score">
+                <div class="score-circle" id="overall-circle">
+                    <span id="overall-pct">0%</span>
+                </div>
+                <div class="overall-info">
+                    <p class="overall-tier" id="overall-tier">—</p>
+                    <p class="overall-label">Overall Implementation Tier</p>
+                </div>
+            </div>
+
+            <h3>By Function</h3>
+            <div id="function-bars"></div>
+
+            <h3>Prioritized Recommendations</h3>
+            <p class="muted">Ordered by impact (gap × weight). Address top items first.</p>
+            <ol id="recommendations"></ol>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>Built for cybersecurity practitioners. Implements <a href="https://www.nist.gov/cyberframework" target="_blank" rel="noopener">NIST Cybersecurity Framework 2.0</a>. Open source on GitHub.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
